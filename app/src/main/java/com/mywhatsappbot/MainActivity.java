@@ -9,6 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.content.ComponentName;
+import android.text.TextUtils;
 
 public class MainActivity extends Activity {
 
@@ -23,18 +25,11 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(35, 50, 35, 35);
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
-        layout.setBackgroundColor(Color.WHITE);
 
         TextView title = new TextView(this);
         title.setText("MY WHATSAPP BOT");
         title.setTextSize(26);
-        title.setTextColor(Color.BLACK);
         title.setGravity(Gravity.CENTER);
-
-        TextView description = new TextView(this);
-        description.setText("Your personal automatic reply assistant");
-        description.setTextSize(16);
-        description.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
         status.setTextSize(18);
@@ -44,19 +39,16 @@ public class MainActivity extends Activity {
         settingsButton = new Button(this);
 
         settingsButton.setOnClickListener(v -> {
-            Intent intent = new Intent(
+            startActivity(new Intent(
                 Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
-            );
-            startActivity(intent);
+            ));
         });
 
         layout.addView(title);
-        layout.addView(description);
         layout.addView(status);
         layout.addView(settingsButton);
 
         setContentView(layout);
-
         updateStatus();
     }
 
@@ -73,18 +65,21 @@ public class MainActivity extends Activity {
             "enabled_notification_listeners"
         );
 
-        boolean isEnabled = enabled != null &&
-            enabled.contains(getPackageName());
+        ComponentName component = new ComponentName(
+            this,
+            WhatsAppNotificationService.class
+        );
+
+        boolean isEnabled = !TextUtils.isEmpty(enabled)
+            && enabled.contains(component.flattenToString());
 
         if (isEnabled) {
             status.setText("BOT ACCESS: ENABLED");
-            status.setTextColor(Color.rgb(0, 150, 0));
-
-            settingsButton.setText("NOTIFICATION ACCESS ENABLED");
+            status.setTextColor(Color.GREEN);
+            settingsButton.setText("ACCESS ENABLED");
         } else {
             status.setText("BOT ACCESS: DISABLED");
             status.setTextColor(Color.RED);
-
             settingsButton.setText("ENABLE NOTIFICATION ACCESS");
         }
     }
